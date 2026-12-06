@@ -1,0 +1,149 @@
+pack_id: 2.2
+pkversion: 001
+schemaId_input:    ref027a
+schemaId_template: ref027a
+codec:descr_encode: srid=6372   # Mexico ITRF2008 / LCC (o _pk0002.01 era 6362, ITRF92)
+
+# Producto INEGI "Información vectorial de localidades amanzanadas y números exteriores 2026"
+# (vla_ne, revisión 2026-09-25). Un solo zip nacional con un zip por entidad (01..32);
+# cada zip de entidad trae conjunto_de_datos/<NN>_<entidad>.gpkg con 9 capas cuyo nombre
+# lleva el prefijo de la entidad: <NN>ent <NN>mun <NN>a <NN>ar <NN>l <NN>m <NN>fm <NN>e <NN>ne.
+#
+# Como el template ogr2ogr lee una sola fuente por layer, after_extract:
+#   1. extrae del zip nacional los 32 zips de entidad (el filtro del template, "*mx_<capa>.vrt*",
+#      no coincide con nada en el zip y 7z termina con exit 0);
+#   2. escribe mx_<capa>.vrt, un OGRVRTUnionLayer de las 32 capas <NN><capa> leídas con /vsizip/
+#      (sin descomprimir los gpkg). Las rutas son /tmp/... porque el ogr2ogr del template corre en
+#      docker con $(sandbox) montado en /tmp. El XML se escribe con printf y escapes octales
+#      (\074 < , \076 > , \047 ') y tee en lugar de redirección, porque chevron escapa " < > & en after_extract.
+
+files:
+- file: 46ff6694d922754e150c8d73fdb74420bdc1a1aafa5a0878e9276d320cc89537.zip
+  name: 794551207536_gpk.zip (vla_ne 2026, nacional)
+  p: 1
+  size: 5194502680
+
+license_evidences:
+  definition: [Implied INEGI-MX-1.0, by, 'https://git.digital-guard.org/licenses/blob/master/reports/implied-INEGI-MX-v1.md']
+
+layers:
+  geoaddress:
+    subtype: full
+    method: ogr2ogr
+    file: 1
+    orig_filename: mx_ne.vrt
+    orig_tabname: ne
+    after_extract:
+      - cd $(sandbox); 7z x -y $(orig)/46ff6694d922754e150c8d73fdb74420bdc1a1aafa5a0878e9276d320cc89537.zip '*.zip' -bso0 -bsp0
+      - cd $(sandbox); (printf '\074OGRVRTDataSource\076\074OGRVRTUnionLayer name=\047ne\047\076'; for z in [0-3][0-9]_*.zip; do b=$$(basename $$z .zip); e=$$(echo $$b | cut -c1-2); printf '\074OGRVRTLayer name=\047%sne\047\076\074SrcDataSource\076/vsizip//tmp/%s/conjunto_de_datos/%s.gpkg\074/SrcDataSource\076\074SrcLayer\076%sne\074/SrcLayer\076\074/OGRVRTLayer\076' $$e $$z $$b $$e; done; printf '\074/OGRVRTUnionLayer\076\074/OGRVRTDataSource\076') | tee mx_ne.vrt
+    sql_view: SELECT cve_ent || '.' || identifica AS ref, numext AS hnum, tipovial || ' ' || nomvial AS via, nomasen AS nsvia, cp AS postcode, tipoasen, cvevial, cveasen, nom_loc, nom_mun, nom_ent, cvegeo, cveft, idnexft, trim(nomproy) AS nomproy, fechaact, geom FROM $(tabname)
+    standardized_fields:
+     -
+      name: "cve_ent || '.' || identifica"
+      standard: ref
+      comment: clave de la entidad + identificador del predio o inmueble (identifica es único solo dentro de la entidad).
+     -
+      name: numext
+      standard: hnum
+      comment: número exterior. Sin número es representado como "SN"; puede traer textos como "Edificio 6MH" o "109-1,2,3".
+     -
+      name: "tipovial || ' ' || nomvial"
+      standard: via
+      comment: tipo y nombre de la vialidad, en mayúsculas y minúsculas con acentos. Sin nombre es representado como "Sin Referencia".
+     -
+      name: nomasen
+      standard: nsvia
+      comment: nombre del asentamiento (colonia, barrio, fraccionamiento etc.).
+     -
+      name: cp
+      standard: postcode
+      comment: código postal (Servicio Postal Mexicano 2025).
+    other_fields:
+     -
+      name: tipoasen
+      comment: tipo del asentamiento (barrio, colonia etc.).
+     -
+      name: cvegeo
+      comment: clave geoestadística de la manzana donde está el predio.
+
+  block:
+    subtype: full
+    method: ogr2ogr
+    file: 1
+    orig_filename: mx_m.vrt
+    orig_tabname: m
+    after_extract:
+      - cd $(sandbox); 7z x -y $(orig)/46ff6694d922754e150c8d73fdb74420bdc1a1aafa5a0878e9276d320cc89537.zip '*.zip' -bso0 -bsp0
+      - cd $(sandbox); (printf '\074OGRVRTDataSource\076\074OGRVRTUnionLayer name=\047m\047\076'; for z in [0-3][0-9]_*.zip; do b=$$(basename $$z .zip); e=$$(echo $$b | cut -c1-2); printf '\074OGRVRTLayer name=\047%sm\047\076\074SrcDataSource\076/vsizip//tmp/%s/conjunto_de_datos/%s.gpkg\074/SrcDataSource\076\074SrcLayer\076%sm\074/SrcLayer\076\074/OGRVRTLayer\076' $$e $$z $$b $$e; done; printf '\074/OGRVRTUnionLayer\076\074/OGRVRTDataSource\076') | tee mx_m.vrt
+    sql_select: ['cvegeo AS ref', 'geom']
+    standardized_fields:
+      name: cvegeo
+      standard: ref
+      comment: clave geoestadística INEGI de la manzana.
+
+  via:
+    subtype: full
+    method: ogr2ogr
+    file: 1
+    orig_filename: mx_e.vrt
+    orig_tabname: e
+    method_opts: -nlt PROMOTE_TO_MULTI
+    after_extract:
+      - cd $(sandbox); 7z x -y $(orig)/46ff6694d922754e150c8d73fdb74420bdc1a1aafa5a0878e9276d320cc89537.zip '*.zip' -bso0 -bsp0
+      - cd $(sandbox); (printf '\074OGRVRTDataSource\076\074OGRVRTUnionLayer name=\047e\047\076'; for z in [0-3][0-9]_*.zip; do b=$$(basename $$z .zip); e=$$(echo $$b | cut -c1-2); printf '\074OGRVRTLayer name=\047%se\047\076\074SrcDataSource\076/vsizip//tmp/%s/conjunto_de_datos/%s.gpkg\074/SrcDataSource\076\074SrcLayer\076%se\074/SrcLayer\076\074/OGRVRTLayer\076' $$e $$z $$b $$e; done; printf '\074/OGRVRTUnionLayer\076\074/OGRVRTDataSource\076') | tee mx_e.vrt
+    sql_view: SELECT cvegeo AS ref, tipovial || ' ' || nomvial AS via, sentido, geom FROM $(tabname)
+    standardized_fields:
+     -
+      name: cvegeo
+      standard: ref
+      comment: clave geoestadística del segmento de vialidad (localidad + cvevial + cveseg).
+     -
+      name: "tipovial || ' ' || nomvial"
+      standard: via
+      comment: tipo y nombre de la vialidad. Sin nombre es representado como "Sin Referencia".
+
+  # nsvia: el producto 2026 no trae la capa de asentamientos (polígonos "as" del _pk0002.01;
+  # nomasen/cveasen existen solo como atributos de ne). Se usa la localidad geoestadística (l).
+  nsvia:
+    subtype: full
+    method: ogr2ogr
+    file: 1
+    orig_filename: mx_l.vrt
+    orig_tabname: l
+    after_extract:
+      - cd $(sandbox); 7z x -y $(orig)/46ff6694d922754e150c8d73fdb74420bdc1a1aafa5a0878e9276d320cc89537.zip '*.zip' -bso0 -bsp0
+      - cd $(sandbox); (printf '\074OGRVRTDataSource\076\074OGRVRTUnionLayer name=\047l\047\076'; for z in [0-3][0-9]_*.zip; do b=$$(basename $$z .zip); e=$$(echo $$b | cut -c1-2); printf '\074OGRVRTLayer name=\047%sl\047\076\074SrcDataSource\076/vsizip//tmp/%s/conjunto_de_datos/%s.gpkg\074/SrcDataSource\076\074SrcLayer\076%sl\074/SrcLayer\076\074/OGRVRTLayer\076' $$e $$z $$b $$e; done; printf '\074/OGRVRTUnionLayer\076\074/OGRVRTDataSource\076') | tee mx_l.vrt
+    sql_view: SELECT cvegeo AS ref, nomgeo AS nsvia, trim(ambito) AS ambito, geom FROM $(tabname)
+    standardized_fields:
+     -
+      name: nomgeo
+      standard: nsvia
+      comment: nombre de la localidad geoestadística (urbana o rural amanzanada).
+     -
+      name: cvegeo
+      standard: ref
+      comment: clave geoestadística de la localidad (entidad + municipio + localidad).
+    other_fields:
+     -
+      name: ambito
+      comment: Urbana o Rural.
+
+  blockface:
+    subtype: none
+    method: ogr2ogr
+    file: 1
+    orig_filename: mx_fm.vrt
+    orig_tabname: fm
+    method_opts: -nlt PROMOTE_TO_MULTI
+    after_extract:
+      - cd $(sandbox); 7z x -y $(orig)/46ff6694d922754e150c8d73fdb74420bdc1a1aafa5a0878e9276d320cc89537.zip '*.zip' -bso0 -bsp0
+      - cd $(sandbox); (printf '\074OGRVRTDataSource\076\074OGRVRTUnionLayer name=\047fm\047\076'; for z in [0-3][0-9]_*.zip; do b=$$(basename $$z .zip); e=$$(echo $$b | cut -c1-2); printf '\074OGRVRTLayer name=\047%sfm\047\076\074SrcDataSource\076/vsizip//tmp/%s/conjunto_de_datos/%s.gpkg\074/SrcDataSource\076\074SrcLayer\076%sfm\074/SrcLayer\076\074/OGRVRTLayer\076' $$e $$z $$b $$e; done; printf '\074/OGRVRTUnionLayer\076\074/OGRVRTDataSource\076') | tee mx_fm.vrt
+    # el frente de manzana 2026 no trae nombre de vialidad (solo claves): subtype none.
+    sql_select: ['cvegeo AS ref', 'geom']
+    standardized_fields:
+      name: cvegeo
+      standard: ref
+      comment: clave geoestadística del frente (manzana + cveft).
+
+  # Otras capas disponibles en los gpkg, sin feature type correspondiente: ent, mun, a (AGEB urbana), ar (AGEB rural).
+
