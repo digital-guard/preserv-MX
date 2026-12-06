@@ -36,9 +36,10 @@ files:
 
 license_evidences:
   definition: [Implied INEGI-MX-1.0, by, 'https://git.digital-guard.org/licenses/blob/master/reports/implied-INEGI-MX-v1.md']
-  file: 97e97599169f75f455877e85edffcf941d512f56c5c00197ebfec783d802c67a.html
-  # file: copia de https://www.inegi.org.mx/inegi/terminos.html tomada de
-  # http://web.archive.org/web/20261111215725/https://www.inegi.org.mx/inegi/terminos.html (2026-11-11)
+  file: 48b6831ebd812b743a820739b75801de8e251f2fed09f198c7d3d59aab62150c.zip
+  uri_evidency: http://web.archive.org/web/20261111215725/https://www.inegi.org.mx/inegi/terminos.html
+  # file = license_evidences.zip: PDF de https://www.inegi.org.mx/inegi/terminos.html (2026-12-06),
+  # copia HTML de web.archive.org (2026-11-11) y wayback_links.txt.
   # Términos de Libre Uso de la Información del INEGI: copiar, distribuir, adaptar y uso comercial,
   # con crédito "Fuente: INEGI, Información vectorial de localidades amanzanadas y números exteriores 2026".
   # PENDIENTE: el léeme.pdf del producto prohíbe la reproducción con fines de lucro y el almacenamiento
