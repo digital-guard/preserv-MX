@@ -5,7 +5,18 @@ schemaId_template: ref027a
 codec:descr_encode: srid=6372   # Mexico ITRF2008 / LCC (o _pk0002.01 era 6362, ITRF92)
 
 # Producto INEGI "Información vectorial de localidades amanzanadas y números exteriores 2026"
-# (vla_ne, revisión 2026-09-25). Un solo zip nacional con un zip por entidad (01..32);
+# (vla_ne, revisión 2026-09-25).
+#   Descripción del producto y descarga (UPC 794551207536): https://www.inegi.org.mx/app/biblioteca/ficha.html?upc=794551207536
+#   Diccionario de datos, semántica de los campos (UPC 889463932444): https://www.inegi.org.mx/app/biblioteca/ficha.html?upc=889463932444
+#   (889463932444.pdf es idéntico a diccionario_de_datos/dd_la_numeros_exteriores_2026.pdf dentro de cada zip de entidad)
+#   Copias preservadas (originales en operacao:/inegi-2026, SharePoint, junto al zip nacional):
+#     889463932444.pdf (diccionario de datos)
+#       sha256 16a9baa4c2a38013f7ae058204f7865732cdb30a65f04a3df6ca028a30ed13ea
+#       https://dl.digital-guard.org/16a9baa4c2a38013f7ae058204f7865732cdb30a65f04a3df6ca028a30ed13ea.pdf
+#     inegi_terminos_de_uso_20261111.html (Términos de Libre Uso, copia de web.archive.org 2026-11-11; ver license_evidences)
+#       sha256 97e97599169f75f455877e85edffcf941d512f56c5c00197ebfec783d802c67a
+#       https://dl.digital-guard.org/97e97599169f75f455877e85edffcf941d512f56c5c00197ebfec783d802c67a.html
+# Un solo zip nacional con un zip por entidad (01..32);
 # cada zip de entidad trae conjunto_de_datos/<NN>_<entidad>.gpkg con 9 capas cuyo nombre
 # lleva el prefijo de la entidad: <NN>ent <NN>mun <NN>a <NN>ar <NN>l <NN>m <NN>fm <NN>e <NN>ne.
 #
@@ -25,6 +36,11 @@ files:
 
 license_evidences:
   definition: [Implied INEGI-MX-1.0, by, 'https://git.digital-guard.org/licenses/blob/master/reports/implied-INEGI-MX-v1.md']
+  uri_evidency: http://web.archive.org/web/20261111215725/https://www.inegi.org.mx/inegi/terminos.html
+  # Términos de Libre Uso de la Información del INEGI: copiar, distribuir, adaptar y uso comercial,
+  # con crédito "Fuente: INEGI, Información vectorial de localidades amanzanadas y números exteriores 2026".
+  # PENDIENTE: el léeme.pdf del producto prohíbe la reproducción con fines de lucro y el almacenamiento
+  # sin autorización (metadatos 8.2: Copyright). Confirmar con INEGI antes de publicar.
 
 layers:
   geoaddress:
