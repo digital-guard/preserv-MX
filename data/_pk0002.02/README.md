@@ -5,7 +5,7 @@
 <tr><td>
 Donante: <a rel="external" target="_doador" href="https://www.inegi.org.mx">Instituto Nacional de Estadística y Geografía</a>
 <br/>&nbsp; <small>RFC INE0804164Z7</small> • Wikidata <a rel="external" target="_doador" title="Enlace del descriptor Wikidata del donante" href="https://www.wikidata.org/wiki/Q795074">Q795074</a></small><br/>
-Licencia <a rel="external" target="_doador" href="https://git.digital-guard.org/licenses/blob/master/reports/implied-INEGI-MX-v1.md"><b>Implied INEGI-MX-1.0</b></a> (by<a title="SHA256 http://web.archive.org/web/20261111215725/https://www.inegi.org.mx/inegi/terminos.html" href="http://web.archive.org/web/20261111215725/https://www.inegi.org.mx/inegi/terminos.html"><code>webarchive</code></a>)<br/>
+Licencia <a rel="external" target="_doador" href="https://git.digital-guard.org/licenses/blob/master/reports/implied-INEGI-MX-v1.md"><b>Implied INEGI-MX-1.0</b></a> (by <a title="SHA256 97e97599169f75f455877e85edffcf941d512f56c5c00197ebfec783d802c67a.html" href="https://dl.digital-guard.org/97e97599169f75f455877e85edffcf941d512f56c5c00197ebfec783d802c67a.html"><code>97e9759...html</code></a>)<br/>
 Obtido via <i>site</i> em <b>06/12/2026</b> por:
 <br/>&nbsp; Avaliação técnica: <a rel="external" target="_gitPerson" title="Usuario de Git" href="https://github.com/crebollobr">crebollobr</a>
 <br/>&nbsp; Representação institucional: <a rel="external" target="_gitPerson" title="Usuario de" href="https://github.com/ThierryAJean">ThierryAJean</a><br/>
