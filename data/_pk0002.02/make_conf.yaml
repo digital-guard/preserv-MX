@@ -55,7 +55,10 @@ layers:
     after_extract:
       - cd $(sandbox); 7z x -y $(orig)/46ff6694d922754e150c8d73fdb74420bdc1a1aafa5a0878e9276d320cc89537.zip '*.zip' -bso0 -bsp0
       - cd $(sandbox); (printf '\074OGRVRTDataSource\076\074OGRVRTUnionLayer name=\047ne\047\076'; for z in [0-3][0-9]_*.zip; do b=$$(basename $$z .zip); e=$$(echo $$b | cut -c1-2); printf '\074OGRVRTLayer name=\047%sne\047\076\074SrcDataSource\076/vsizip//tmp/%s/conjunto_de_datos/%s.gpkg\074/SrcDataSource\076\074SrcLayer\076%sne\074/SrcLayer\076\074/OGRVRTLayer\076' $$e $$z $$b $$e; done; printf '\074/OGRVRTUnionLayer\076\074/OGRVRTDataSource\076') | tee mx_ne.vrt
-    sql_view: SELECT cve_ent || '.' || identifica AS ref, numext AS hnum, tipovial || ' ' || nomvial AS via, nomasen AS nsvia, cp AS postcode, tipoasen, cvevial, cveasen, nom_loc, nom_mun, nom_ent, cvegeo, cveft, idnexft, trim(nomproy) AS nomproy, fechaact, geom FROM $(tabname)
+    sql_view: SELECT ogc_fid AS gid, cve_ent || '.' || identifica AS ref, numext AS hnum, tipovial || ' ' || nomvial AS via, nomasen AS nsvia, cp AS postcode, tipoasen, cvevial, cveasen, cve_ent, nom_loc, nom_mun AS city, nom_ent, cvegeo, cveft, idnexft, trim(nomproy) AS nomproy, fechaact, geom FROM $(tabname)
+    # ~43 M puntos: partition_by hace ingest.any_load_loop, una carga y un COMMIT por municipio (city).
+    # Con partition_by any_load usa gid como feature_id sin desplazamiento: gid debe ser único en toda la tabla (ogc_fid de ogr2ogr).
+    partition_by: city
     standardized_fields:
      -
       name: "cve_ent || '.' || identifica"
@@ -77,6 +80,10 @@ layers:
       name: cp
       standard: postcode
       comment: código postal (Servicio Postal Mexicano 2025).
+     -
+      name: nom_mun
+      standard: city
+      comment: nombre del municipio (2476 municipios; nombres repetidos entre entidades, p.ej. Benito Juárez).
     other_fields:
      -
       name: tipoasen
@@ -166,3 +173,6 @@ layers:
 
   # Otras capas disponibles en los gpkg, sin feature type correspondiente: ent, mun, a (AGEB urbana), ar (AGEB rural).
 
+
+# Puntos de geoaddress sin procesar (capa 01ne) en el municipio de Aguascalientes, sobre OpenStreetMap (QGIS, 2026-12-07).
+test_evidence: aguascalientes-bruto.png

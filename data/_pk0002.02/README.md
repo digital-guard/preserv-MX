@@ -40,6 +40,8 @@ Nombre del archivo: `mx_ne.vrt`<br/>*Descarga* e integridad: [46ff6694d922754e15
 
 * `cp` (postcode): código postal (Servicio Postal Mexicano 2025).
 
+* `nom_mun` (city): nombre del municipio (2476 municipios; nombres repetidos entre entidades, p.ej. Benito Juárez).
+
 #### Otros datos relevantes
 * `tipoasen`: tipo del asentamiento (barrio, colonia etc.).
 * `cvegeo`: clave geoestadística de la manzana donde está el predio.
@@ -78,6 +80,9 @@ Nombre del archivo: `mx_e.vrt`<br/>*Descarga* e integridad: [46ff6694d922754e150
 * `cvegeo` (ref): clave geoestadística del segmento de vialidad (localidad + cvevial + cveseg).
 
 * `tipovial || ' ' || nomvial` (via): tipo y nombre de la vialidad. Sin nombre es representado como "Sin Referencia".
+
+# Evidencia de prueba
+<img src="aguascalientes-bruto.png" width="400"/>
 
 </section>
 <section>
